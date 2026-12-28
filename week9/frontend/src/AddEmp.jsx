@@ -1,46 +1,101 @@
+
 import { useState } from "react";
 
-const emptyForm = { name: "", age: "", gender: "", salary: "" };
-
 function AddEmployee() {
-  const [formData, setFormData] = useState(emptyForm);
-  const [message, setMessage] = useState("");
 
-  const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
-  };
+    const [formData, setFormData] = useState({
+        name: "",
+        age: "",
+        gender: "",
+        salary: ""
+    });
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    try {
-      const response = await fetch("/api/persons", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
-      });
-      if (response.ok) {
-        setMessage("Employee inserted successfully");
-        setFormData(emptyForm);
-      } else {
-        setMessage("Failed to insert employee");
-      }
-    } catch (error) {
-      console.error(error);
-      setMessage("Unable to connect to server");
-    }
-  };
+    // Handle input changes
+    const handleChange = (e) => {
+        setFormData({
+            ...formData,
+            [e.target.name]: e.target.value
+        });
+    };
 
-  return (
-    <form onSubmit={handleSubmit}>
-      <h2>Add Employee</h2>
-      <input name="name" placeholder="Name" value={formData.name} onChange={handleChange} required />
-      <input name="age" type="number" placeholder="Age" value={formData.age} onChange={handleChange} />
-      <input name="gender" placeholder="Gender" value={formData.gender} onChange={handleChange} />
-      <input name="salary" type="number" placeholder="Salary" value={formData.salary} onChange={handleChange} />
-      <button type="submit">Add Employee</button>
-      <p>{message}</p>
-    </form>
-  );
+    // Handle form submission
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+
+        try {
+            const response = await fetch(
+                "https://laughing-space-fiesta-4q779v5gqxwq3qpr5-5000.app.github.dev/api/persons",
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(formData)
+                }
+            );
+
+            const data = await response.json();
+
+            if (response.ok) {
+                alert("Employee inserted successfully");
+                console.log(data);
+
+                setFormData({
+                    name: "",
+                    age: "",
+                    gender: "",
+                    salary: ""
+                });
+
+            } else {
+                alert("Failed to insert employee");
+                console.error(data);
+            }
+
+        } catch (error) {
+            alert("Unable to connect to server");
+            console.error(error);
+        }
+    };
+
+    // Return component visual
+    return (
+        <form onSubmit={handleSubmit}>
+
+            <input
+                name="name"
+                placeholder="Name"
+                value={formData.name}
+                onChange={handleChange}
+            />
+
+            <input
+                name="age"
+                placeholder="Age"
+                value={formData.age}
+                onChange={handleChange}
+            />
+
+            <input
+                name="gender"
+                placeholder="Gender"
+                value={formData.gender}
+                onChange={handleChange}
+            />
+
+            <input
+                name="salary"
+                placeholder="Salary"
+                value={formData.salary}
+                onChange={handleChange}
+            />
+
+            <button type="submit">
+                Add Employee
+            </button>
+
+        </form>
+    );
 }
 
 export default AddEmployee;

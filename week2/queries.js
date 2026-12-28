@@ -1,49 +1,67 @@
-// Week 2: MongoDB aggregation queries
-// Import people.csv from Moodle into PeopleDB > People first (age and salary as Int32).
-// Run with:  mongosh "your connection string" week2/queries.js
-// Or paste one query at a time into the shell in Compass.
+// CN5006 Week 2 - MongoDB lab tasks on PeopleDB.people (data from people.csv)
+// Run with: node queries.js
+// Reads MONGO_URI from week2/.env (kept out of GitHub by .gitignore)
+const path = require('path');
+const fs = require('fs');
+const mongoose = require('../week9/backend/node_modules/mongoose');
+require('../week9/backend/node_modules/dotenv').config({ path: path.join(__dirname, '.env') });
 
-const people = db.getSiblingDB('PeopleDB').People;
+const MONGO_URI = process.env.MONGO_URI;
 
-const show = (title, cursor) => {
-  print('\n' + title);
-  printjson(cursor.toArray());
-};
+async function importCsv(people) {
+    const [header, ...rows] = fs.readFileSync(path.join(__dirname, 'people.csv'), 'utf8').trim().split('\n');
+    const keys = header.trim().split(',');
+    const docs = rows.map(r => {
+        const v = r.trim().split(',');
+        const d = {};
+        keys.forEach((k, i) => { d[k] = ['age', 'salary'].includes(k) ? Number(v[i]) : v[i]; });
+        return d;
+    });
+    await people.deleteMany({});
+    await people.insertMany(docs);
+    console.log('Imported people.csv:', await people.countDocuments(), 'documents');
+}
 
-// Lab example: people with a Bachelor degree aged 21 or over, grouped by gender
-show('Example: Bachelor, 21 or over, by gender', people.aggregate([
-  { $match: { education: 'Bachelor', age: { $gte: 21 } } },
-  { $group: {
-    _id: '$gender',
-    avgAge: { $avg: '$age' }, minAge: { $min: '$age' }, maxAge: { $max: '$age' },
-    avgSalary: { $avg: '$salary' }, minSalary: { $min: '$salary' }, maxSalary: { $max: '$salary' },
-  } },
-]));
+async function main() {
+    try {
+        await mongoose.connect(MONGO_URI, { dbName: 'PeopleDB' });
+        console.log('Connected to MongoDB Atlas - database PeopleDB');
+        const people = mongoose.connection.db.collection('people');
+        await importCsv(people);
 
-// Task 1: people with a Master degree, grouped by marital status
-show('Task 1: Master, by marital status', people.aggregate([
-  { $match: { education: 'Master' } },
-  { $group: {
-    _id: '$maritalstatus',
-    avgAge: { $avg: '$age' }, minAge: { $min: '$age' }, maxAge: { $max: '$age' },
-    avgSalary: { $avg: '$salary' }, minSalary: { $min: '$salary' }, maxSalary: { $max: '$salary' },
-  } },
-]));
+        console.log('\nExample: education Bachelor and age >= 21 ->',
+            await people.countDocuments({ education: 'Bachelor', age: { $gte: 21 } }), 'documents');
 
-// Tasks 2 and 3 are the same query for a different gender
-const salaryByAge = (gender) => people.aggregate([
-  { $match: { gender: gender } },
-  { $group: {
-    _id: '$age',
-    minSalary: { $min: '$salary' }, maxSalary: { $max: '$salary' }, avgSalary: { $avg: '$salary' },
-  } },
-  { $sort: { _id: 1 } },
-]);
-show('Task 2: female salaries by age', salaryByAge('Female'));
-show('Task 3: male salaries by age', salaryByAge('Male'));
+        console.log('\nTask 1: Master graduates - age and salary by marital status');
+        console.table(await people.aggregate([
+            { $match: { education: 'Master' } },
+            { $group: { _id: '$maritalstatus', avgAge: { $avg: '$age' }, minAge: { $min: '$age' }, maxAge: { $max: '$age' },
+                avgSalary: { $avg: '$salary' }, minSalary: { $min: '$salary' }, maxSalary: { $max: '$salary' } } },
+            { $sort: { _id: 1 } }
+        ]).toArray());
 
-// Task 4: count each gender and marital status pair
-show('Task 4: count by gender and marital status', people.aggregate([
-  { $group: { _id: { gender: '$gender', maritalstatus: '$maritalstatus' }, count: { $sum: 1 } } },
-  { $sort: { '_id.gender': 1, '_id.maritalstatus': 1 } },
-]));
+        for (const gender of ['Female', 'Male']) {
+            console.log(`\nTask ${gender === 'Female' ? 2 : 3}: ${gender} salary for each age group`);
+            console.table(await people.aggregate([
+                { $match: { gender } },
+                { $group: { _id: '$age', minSalary: { $min: '$salary' }, maxSalary: { $max: '$salary' },
+                    avgSalary: { $avg: '$salary' }, people: { $sum: 1 } } },
+                { $sort: { _id: 1 } }
+            ]).toArray());
+        }
+
+        console.log('\nTask 4: married and unmarried females and males');
+        console.table(await people.aggregate([
+            { $group: { _id: { gender: '$gender', maritalstatus: '$maritalstatus' }, count: { $sum: 1 } } },
+            { $project: { _id: 0, gender: '$_id.gender', maritalstatus: '$_id.maritalstatus', count: 1 } },
+            { $sort: { gender: 1, maritalstatus: 1 } }
+        ]).toArray());
+    } catch (err) {
+        console.error('Error:', err.message);
+    } finally {
+        await mongoose.connection.close();
+        console.log('\nConnection closed -', new Date().toLocaleString('en-GB'));
+    }
+}
+
+main();
