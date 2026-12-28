@@ -1,14 +1,20 @@
+// Exercise 1: first program
+console.log("This is my first program");
+console.log("Welcome John your monthly salary is 50000");
+
+// Example 1: add two numbers
 const num1 = 5;
 const num2 = 3;
 // add two numbers
 const sum = num1 + num2;
 // display the sum
 console.log('The sum of ' + num1 + ' and ' + num2 + ' is: ' + sum);
-// app.js or index.js
+
+// Example 2: positive, negative or zero
 const prompt = require('prompt-sync')(); // This line is essential
 console.log("starting")
 const name = prompt('Enter your name: ');
-console.log("Hello, ${name}");
+console.log(`Hello, ${name}`);
 // program that checks if the number is positive, negative or zero
 // input from the user
 const number = parseInt(prompt("Enter a number: "));
