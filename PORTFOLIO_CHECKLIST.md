@@ -46,7 +46,9 @@ The Week 3 sheet asks for screenshots that show the code, the terminal output an
 - [ ] Short note: how it gets data from the API and shows it
 
 ## Week 10
-- [ ] Not done yet. The instructions are in the zip on Moodle
+- [ ] GitHub link to `week10`
+- [ ] Screenshots of adding, listing, editing and deleting a book
+- [ ] Reflection: how you made the front end, how it talks to the backend with Axios and the REST API, and how many components you plan for the coursework
 
 ## Calculator (10 marks)
 - [ ] Screenshots of add, subtract, multiply and divide

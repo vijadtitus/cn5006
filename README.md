@@ -20,9 +20,10 @@ CN5006 Web and Mobile Application Development: weekly labs and portfolio tasks.
 | 7 | `week7/src/DiscountCalculator.jsx` | `cd week7`, `npm install`, `npm run dev` |
 | 8 | `week8/src/WeatherMoodWidget.jsx` | `cd week8`, `npm install`, `npm run dev` |
 | 9 | `week9/frontend/src/EmpCount.jsx` | `node week9/backend/Server.js`, then in a second terminal `cd week9/frontend`, `npm install`, `npm run dev` |
+| 10 | Library app in `week10` | `cd week10/backend`, `npm install`, `node Server.js`, then in a second terminal `cd week10/frontend`, `npm install`, `npm run dev` |
 | 11 | `week11-calculator/src/Calculator.jsx` | `cd week11-calculator`, `npm install`, `npm run dev` |
 
 The other files in each folder are the lab exercises for that week. Run `week3/index.js` and `week3/Exercise4.js` for Week 3, and `week4/index.js` for Week 4.
 
-Weeks 5 and 9 both use port 5000, so stop one before starting the other.
+Weeks 5, 9 and 10 all use port 5000, so stop one before starting another.
 `week4/index.js` deletes everyone aged 45 or over and adds new records each time it runs.
